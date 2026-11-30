@@ -251,8 +251,8 @@
           </tr>
           <tr>
             <td>Economía virtual</td>
-            <td>ID de usuario global (no por servidor), saldo de monedas, totales ganados/gastados, inventario de objetos y marcas de tiempo de reclamo diario/trabajo.</td>
-            <td>Indefinida.</td>
+            <td>ID de usuario e ID de servidor, saldo de monedas, totales ganados/gastados, inventario de objetos y marcas de tiempo de reclamo diario/trabajo. Hay una fila por miembro y por servidor: el saldo y el inventario ganados en un servidor no existen en ningún otro.</td>
+            <td>Indefinida mientras el bot esté en ese servidor; se elimina cuando el bot es retirado del servidor y con <code>/data delete</code>. El borrado con <code>/data delete</code> alcanza las filas del usuario en todos los servidores.</td>
           </tr>
           <tr>
             <td>Cumpleaños</td>
@@ -299,7 +299,7 @@
           <tr>
             <td>Partidas de juegos (Wordle/Battleship/Sea of Words/Tres en línea/Buscaminas/Mecanografía)</td>
             <td>IDs de usuario, estadísticas numéricas y estado de sesión activa (datos de tablero/intento). Las sesiones caducan automáticamente y se limpian al reiniciar. No hay contenido de mensajes.</td>
-            <td>Mientras dura la sesión; estadísticas indefinidas. Las sesiones de juego activas de un servidor se cierran automáticamente cuando el bot es retirado de ese servidor; las estadísticas de juego están vinculadas a la cuenta del usuario (no por servidor) y no se borran con esa purga.</td>
+            <td>Mientras dura la sesión; estadísticas indefinidas mientras el bot esté en ese servidor. Las sesiones de juego activas de un servidor se cierran automáticamente cuando el bot es retirado de ese servidor, y las estadísticas de juego de ese servidor se eliminan con esa purga: hay una fila por miembro y por servidor.</td>
           </tr>
           <tr>
             <td>Ruleta rusa (<code>/roulette</code>)</td>
@@ -309,12 +309,12 @@
           <tr>
             <td>Estadísticas de trivia (<code>/trivia</code>)</td>
             <td>ID de usuario y estadísticas numéricas (respuestas correctas, partidas jugadas, racha actual, mejor racha y fecha del último juego). No se almacena contenido de mensajes ni texto de las preguntas o respuestas.</td>
-            <td>Indefinida mientras exista la cuenta. Las estadísticas están vinculadas a la cuenta del usuario (no por servidor) y se eliminan con <code>/data delete</code>.</td>
+            <td>Indefinida mientras el bot esté en ese servidor. Las estadísticas son por miembro y por servidor, se eliminan cuando el bot es retirado del servidor y también con <code>/data delete</code>.</td>
           </tr>
           <tr>
             <td>Wordle diario (<code>/wordledaily</code>)</td>
             <td>ID de usuario, ID de servidor/canal, ID del hilo privado y el resultado diario (si se resolvió, número de intentos, duración y puntuación). No se almacena contenido de mensajes ni las palabras intentadas.</td>
-            <td>Indefinida mientras exista la cuenta. Los resultados diarios están vinculados a la cuenta del usuario (no por servidor) y se eliminan con <code>/data delete</code>.</td>
+            <td>Indefinida mientras el bot esté en ese servidor. Los resultados diarios están vinculados al servidor donde se jugó la partida y al usuario, se eliminan cuando el bot es retirado del servidor y también con <code>/data delete</code>.</td>
           </tr>
           <tr>
             <td>Sorteos (<code>/giveaway</code>)</td>
@@ -446,11 +446,12 @@
 
       <h2>5. Resumen de retención</h2>
       <p>
-        Los TTL automáticos figuran en la tabla anterior. La economía virtual, las estadísticas de juegos y
-        las tareas personales están vinculadas a la cuenta de cada usuario a través de todos los servidores y
-        persisten de forma indefinida hasta que se eliminan mediante los mecanismos listados o por solicitud de
-        supresión. Los datos de ámbito de servidor, en cambio, se purgan automáticamente cuando el bot es
-        retirado de ese servidor (ver más abajo).
+        Los TTL automáticos figuran en la tabla anterior. La economía virtual y las estadísticas de juegos son
+        datos de ámbito de servidor desde la versión 4.0.0: hay una fila por miembro y por servidor, y se purgan
+        con ese servidor. Las tareas personales siguen vinculadas a la cuenta de cada usuario a través de todos
+        los servidores y persisten de forma indefinida hasta que se eliminan mediante los mecanismos listados o
+        por solicitud de supresión. El resto de los datos de ámbito de servidor se purga automáticamente cuando
+        el bot es retirado de ese servidor (ver más abajo).
       </p>
       <p>
         Los datos <strong>no</strong> se borran automáticamente cuando un usuario sale de un servidor.
@@ -469,13 +470,14 @@
         cumpleaños, los anuncios programados, los roles temporales concedidos, las filas de exclusión y los
         marcadores diarios de aniversarios, los trabajos programados de ese servidor, la configuración que
         escribieron sus administradores, su configuración de canales de estadísticas, sus citas guardadas y su
-        numeración de citas, su numeración de sugerencias y sus partidas de ruleta; las sesiones de juego
+        numeración de citas, su numeración de sugerencias, la economía virtual y las estadísticas de juegos de
+        ese servidor —una fila por miembro y por servidor, con sus saldos, inventarios y contadores— y sus partidas de ruleta; las sesiones de juego
         activas de ese servidor se cierran automáticamente, y las monedas apostadas en sus partidas de ruleta
         sin terminar se devuelven antes de que esas partidas se borren. La purga es por
         mejor esfuerzo y se ejecuta de forma independiente por categoría de datos, de modo que un fallo en una
-        categoría no impide el borrado de las demás. Los datos vinculados a la cuenta de cada usuario a través
-        de todos los servidores —la economía virtual, las estadísticas de juegos y las tareas personales— no
-        dependen de un solo servidor y no se eliminan con esta purga. Como la configuración del servidor también
+        categoría no impide el borrado de las demás. Las tareas personales, en cambio, están vinculadas a la
+        cuenta de cada usuario a través de todos los servidores, no dependen de un solo servidor y no se eliminan
+        con esta purga. Como la configuración del servidor también
         se borra, un servidor que vuelve a invitar a Hiraeth arranca con una configuración limpia. Cualquier
         persona puede seguir
         eliminando o solicitando la supresión de todos sus datos en cualquier momento mediante
@@ -591,7 +593,7 @@
       </p>
 
       <footer>
-        Última actualización / Last updated: 2026-11-27 - Versión 2.14<br />
+        Última actualización / Last updated: 2026-11-30 - Versión 2.15<br />
         Contacto: neceldev@gmail.com
       </footer>
     </section>
@@ -694,8 +696,8 @@
           </tr>
           <tr>
             <td>Virtual economy</td>
-            <td>Global user ID (not per-guild), coin balance, totals earned/spent, item inventory, and daily/work claim timestamps.</td>
-            <td>Indefinite.</td>
+            <td>User ID and server ID, coin balance, totals earned/spent, item inventory, and daily/work claim timestamps. One row per member per server: a balance and an inventory earned in one server do not exist in any other.</td>
+            <td>Indefinite while the bot is in that server; deleted when the bot is removed from the server and by <code>/data delete</code>. A <code>/data delete</code> request reaches the user's rows in every server.</td>
           </tr>
           <tr>
             <td>Birthdays</td>
@@ -742,7 +744,7 @@
           <tr>
             <td>Game sessions (Wordle/Battleship/Sea of Words/Tic-Tac-Toe/Minesweeper/Typing)</td>
             <td>User IDs, numeric stats, and active session state (board/guess data). Sessions auto-expire and are cleaned on restart. No message content.</td>
-            <td>While the session lasts; stats indefinite. A server's active game sessions are automatically ended when the bot is removed from that server; game stats are tied to the user's account (not per-server) and are not deleted by that purge.</td>
+            <td>While the session lasts; stats indefinite while the bot is in that server. A server's active game sessions are automatically ended when the bot is removed from that server, and that server's game stats are deleted by the same purge: there is one row per member per server.</td>
           </tr>
           <tr>
             <td>Russian roulette (<code>/roulette</code>)</td>
@@ -752,12 +754,12 @@
           <tr>
             <td>Trivia stats (<code>/trivia</code>)</td>
             <td>User ID and numeric stats (correct answers, games played, current streak, best streak, and last-played date). No message content and no question or answer text is stored.</td>
-            <td>Indefinite while the account exists. Stats are tied to the user's account (not per-server) and are removed with <code>/data delete</code>.</td>
+            <td>Indefinite while the bot is in that server. Stats are per member and per server; they are deleted when the bot is removed from the server and by <code>/data delete</code>.</td>
           </tr>
           <tr>
             <td>Daily Wordle (<code>/wordledaily</code>)</td>
             <td>User ID, guild/channel IDs, private-thread ID, and the day's result (whether it was solved, number of attempts, duration and score). No message content and no guessed words are stored.</td>
-            <td>Indefinite while the account exists. Daily results are tied to the user's account (not per-server) and are removed with <code>/data delete</code>.</td>
+            <td>Indefinite while the bot is in that server. Daily results are tied to the server the game was played in and to the user; they are deleted when the bot is removed from the server and by <code>/data delete</code>.</td>
           </tr>
           <tr>
             <td>Giveaways (<code>/giveaway</code>)</td>
@@ -889,10 +891,11 @@
 
       <h2>5. Retention summary</h2>
       <p>
-        Automated TTLs are listed in the table above. The virtual economy, game statistics, and personal tasks
-        are tied to each user's account across all servers and persist indefinitely until removed via the
-        listed mechanisms or by a deletion request. Server-scoped data, in turn, is purged automatically when
-        the bot is removed from a server (see below).
+        Automated TTLs are listed in the table above. The virtual economy and game statistics have been
+        server-scoped since version 4.0.0: there is one row per member per server, and they are purged with that
+        server. Personal tasks stay tied to each user's account across all servers and persist indefinitely
+        until removed via the listed mechanisms or by a deletion request. The remaining server-scoped data is
+        purged automatically when the bot is removed from a server (see below).
       </p>
       <p>
         Data is <strong>not</strong> automatically erased when a user leaves a server.
@@ -906,12 +909,13 @@
         markers, movie-night proposals and votes together with their written reviews, the server's support tickets, its suggestions and their votes, its starboard records, its temporary voice channel rows, its deal notifications and their announcement records, AI chatbot conversations,
         birthday data, scheduled announcements, granted temporary roles, anniversary opt-out rows and
         daily markers, that server's scheduled jobs, the configuration its administrators wrote, its
-        stat-channel configuration, its saved quotes and quote numbering, its suggestion numbering, and its
+        stat-channel configuration, its saved quotes and quote numbering, its suggestion numbering, the virtual
+        economy and game statistics of that server — one row per member per server, with their balances,
+        inventories and counters — and its
         roulette matches; active game sessions in that server are automatically ended, and any coins staked
         in its unfinished roulette matches are refunded before those matches are deleted. The purge is best-effort and runs independently per data
-        category, so a failure in one category does not prevent the others from being deleted. Data tied to a
-        user's account across all servers — the virtual economy, game statistics, and personal tasks — is not
-        bound to a single server and is not removed by this purge. Because the server's configuration is
+        category, so a failure in one category does not prevent the others from being deleted. Personal tasks, by contrast, are tied to the user's account across all servers and are not
+        bound to a single server and are not removed by this purge. Because the server's configuration is
         deleted as well, a server that invites Hiraeth again starts from a clean configuration. Anyone can still delete or request erasure of all of
         their data at any time via <code>/data</code> or by emailing <code>neceldev@gmail.com</code> (target
         response time: within 30 days). The two analytics TTLs are 400 days for the daily counters and 35 days
@@ -1021,7 +1025,7 @@
       </p>
 
       <footer>
-        Última actualización / Last updated: 2026-11-27 - Versión 2.14<br />
+        Última actualización / Last updated: 2026-11-30 - Versión 2.15<br />
         Contact: neceldev@gmail.com
       </footer>
     </section>
