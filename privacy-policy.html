@@ -436,6 +436,7 @@
         <li><strong>Open Trivia DB (opentdb.com):</strong> el comando <code>/trivia</code> obtiene las preguntas de opentdb.com. No se envía ningún dato de usuario: la solicitud solo incluye la categoría y la dificultad elegidas. Las preguntas se publican bajo licencia CC BY-SA 4.0.</li>
         <li><strong>dolarapi.com:</strong> ningún dato de usuario (cotizaciones públicas).</li>
         <li><strong>Epic Games Store (Epic Games, Inc.) y CheapShark (cheapshark.com):</strong> las notificaciones de ofertas consultan cada 15 minutos el catálogo público de promociones de Epic (<code>store-site-backend-static.ak.epicgames.com</code>) y la API de CheapShark (<code>www.cheapshark.com</code>, un agregador de varias tiendas). Son lecturas de catálogo sin autenticación: Hiraeth <strong>no</strong> envía datos de miembros, ni el ID del servidor, ni identificador alguno en esas solicitudes.</li>
+        <li><strong>BotBoard (botboard.gg):</strong> el directorio público donde se lista el bot. Cada 30 minutos, y al arrancar, Hiraeth le envía <strong>un solo dato</strong>: el número de servidores en los que está instalado, para que la ficha pública no muestre un conteo atrasado. La solicitud no incluye el ID de ningún servidor, ni datos de miembros, ni mensajes, ni comandos, ni nombres. Si el operador de la instancia no configura el token del directorio, no se envía nada.</li>
         <li><strong>Mercado Pago (Mercado Libre S.R.L.):</strong> el proveedor de pago detrás del checkout autoservicio de los módulos opcionales. Cuando un administrador del servidor compra un plan, la página de pago la aloja el proveedor y es el proveedor quien recibe el nombre, el correo, la identificación y el medio de pago de quien paga, junto con el importe, bajo sus propios términos y su política de privacidad. Lo que recibe el bot es el resultado del pago —si fue aprobado, su importe y su moneda, y los identificadores que el proveedor asigna a la transacción—, nunca el medio de pago ni la identidad de quien pagó. Con esa solicitud no se envía ningún dato de los miembros del servidor.</li>
         <li><strong>Discord (Discord Inc.):</strong> plataforma que aloja inherentemente todos los IDs/contenidos.</li>
         <li><strong>Base de datos:</strong> MongoDB utilizada por el bot; el acceso está restringido al operador. Sin cookies, sin analítica web, sin publicidad, sin venta de datos.</li>
@@ -593,7 +594,7 @@
       </p>
 
       <footer>
-        Última actualización / Last updated: 2026-12-01 - Versión 2.17<br />
+        Última actualización / Last updated: 2026-12-01 - Versión 2.18<br />
         Contacto: neceldev@gmail.com
       </footer>
     </section>
@@ -881,6 +882,7 @@
         <li><strong>Open Trivia DB (opentdb.com):</strong> the <code>/trivia</code> command fetches its questions from opentdb.com. No user data is sent: the request only includes the selected category and difficulty. Questions are published under the CC BY-SA 4.0 license.</li>
         <li><strong>dolarapi.com:</strong> no user data at all (public rates).</li>
         <li><strong>Epic Games Store (Epic Games, Inc.) and CheapShark (cheapshark.com):</strong> the deal notifications query Epic's public promotions catalogue (<code>store-site-backend-static.ak.epicgames.com</code>) and the CheapShark API (<code>www.cheapshark.com</code>, an aggregator over several stores) every 15 minutes. These are unauthenticated catalogue reads: Hiraeth sends <strong>no</strong> member data, <strong>no</strong> guild ID and <strong>no</strong> identifier of any kind in those requests.</li>
+        <li><strong>BotBoard (botboard.gg):</strong> the public directory the bot is listed on. Every 30 minutes, and once at startup, Hiraeth sends it <strong>a single value</strong>: the number of servers it is installed in, so the public listing does not show a stale count. The request carries no guild ID, no member data, no messages, no commands and no names. If the operator of an instance does not configure the directory token, nothing is sent.</li>
         <li><strong>Mercado Pago (Mercado Libre S.R.L.):</strong> the payment provider behind the self-serve checkout for optional paid modules. When a server's administrator buys a plan, the payment page is hosted by the provider and it is the provider that receives the payer's name, e-mail, identification and payment instrument, together with the amount, under its own terms and privacy policy. What the bot receives is the outcome — whether the payment was approved, its amount and currency, and the provider's identifiers for the transaction — never the payment instrument or the payer's identity. No member data of the server is sent with that request.</li>
         <li><strong>Discord (Discord Inc.):</strong> the platform inherently hosting all IDs/content.</li>
         <li><strong>Database:</strong> MongoDB used by the bot; access restricted to the operator. No cookies, no web analytics, no advertising, no selling of data.</li>
@@ -1025,7 +1027,7 @@
       </p>
 
       <footer>
-        Última actualización / Last updated: 2026-12-01 - Versión 2.17<br />
+        Última actualización / Last updated: 2026-12-01 - Versión 2.18<br />
         Contact: neceldev@gmail.com
       </footer>
     </section>
