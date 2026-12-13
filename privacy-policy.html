@@ -192,8 +192,8 @@
         <code>!</code> está <strong>activa</strong> y tiene un alcance acotado: procesa
         <strong>solo</strong> los mensajes que comienzan con <code>!</code> y
         <strong>únicamente</strong> en el canal de chatbot que un administrador del servidor haya
-        configurado. El resto de los mensajes del servidor no se envía a ningún proveedor externo
-        ni se almacena.
+        configurado. Fuera de las dos excepciones de lectura que se detallan abajo, el resto de los
+        mensajes del servidor no se envía a ningún proveedor externo ni se almacena.
       </p>
       <p>
         Solo persiste lo que indica la tabla de la sección 3. <strong>No</strong> registra ni almacena el
@@ -202,10 +202,19 @@
         adjuntos.
       </p>
       <p>
-        Hay una excepción acotada y explícita: cuando se cierra un ticket de soporte, el bot lee los mensajes de
-        ese canal privado para generar la transcripción que entrega al servidor (ver sección 3). Esa lectura
-        ocurre una sola vez, en el momento del cierre, y la transcripción no se guarda en la base de datos del
-        bot.
+        Hay dos excepciones acotadas y explícitas. La primera es el cierre de un ticket de soporte: el bot lee
+        los mensajes de ese canal privado para generar la transcripción que entrega al servidor (ver sección 3).
+        Esa lectura ocurre una sola vez, en el momento del cierre, y la transcripción no se guarda en la base de
+        datos del bot.
+      </p>
+      <p>
+        La segunda es la importación de conocimiento: cuando un administrador del servidor ejecuta
+        <code>/knowledge import</code> y elige un canal, el bot lee hasta 500 mensajes de ese canal (200 por
+        defecto), descarta los de bots, los comandos y los textos triviales, y envía el texto del resto al mismo
+        proveedor de IA para que proponga pares de pregunta y respuesta. Esa lectura la pide un administrador y
+        se limita al canal que nombra; el texto del canal no se guarda ni se conserva la autoría de cada
+        mensaje. Solo quedan almacenadas las entradas que el administrador aprueba en el panel de revisión (ver
+        sección 3), y el comando exige el módulo de acceso pago <code>ai.knowledge</code>.
       </p>
 
       <h2>3. Qué se almacena</h2>
@@ -348,7 +357,7 @@
           </tr>
           <tr>
             <td>Base de conocimiento del servidor (Q&amp;A de admin, máx. 50 entradas/servidor)</td>
-            <td>Preguntas y respuestas almacenadas indefinidamente hasta eliminarse con <code>/knowledge remove</code>. Se envían al proveedor de IA como contexto.</td>
+            <td>Preguntas y respuestas almacenadas indefinidamente hasta eliminarse con <code>/knowledge remove</code>. Las escribe un administrador con <code>/knowledge add</code> o las aprueba desde el panel de <code>/knowledge import</code>; en ningún caso se guarda el mensaje del canal del que salieron. Se envían al proveedor de IA como contexto.</td>
             <td>Indefinida hasta su eliminación con <code>/knowledge remove</code> o hasta que el bot es retirado del servidor.</td>
           </tr>
           <tr>
@@ -430,7 +439,7 @@
       <h2>4. Terceros</h2>
       <p>Flujos exactos de datos con terceros:</p>
       <ul>
-        <li><strong>Google (Google LLC) — modelo Gemma <code>gemma-4-26b-a4b-it</code>, accedido a través de la Gemini API / Google AI Studio en la <strong>cuota no pagada (gratis)</strong>:</strong> esta función <strong>no</strong> se ejecuta en la cuota de pago de Google. Recibe el texto del mensaje del chatbot (≤1500 caracteres), hasta las últimas 20 entradas de historial previo (10 pares de mensaje y respuesta), el texto de persona configurado por el admin del servidor y hasta 3 entradas de conocimiento Q&amp;A del admin que coincidan. <strong>No</strong> recibe IDs de usuario de Discord, IDs de servidor, nombres de usuario ni avatares. El procesamiento puede ocurrir en servidores fuera de Argentina (transferencia internacional). <strong>Tratamiento por parte de Google:</strong> al tratarse de la cuota no pagada, según los Términos Adicionales del Gemini API (vigentes desde el 23 de marzo de 2026), Google puede utilizar el contenido enviado y las respuestas generadas para <em>proporcionar, mejorar y desarrollar</em> sus productos, servicios y tecnologías de aprendizaje automático, y <strong>revisores humanos pueden leer, anotar y procesar</strong> la entrada y la salida de la API. Ese tratamiento <strong>no</strong> se aplica a la cuota de pago. Quien use el chatbot con este modelo debe saber que su mensaje y la respuesta del modelo pueden ser utilizados por Google de esa manera. La búsqueda de las entradas de conocimiento es local (puntuación por palabras en el propio servidor) y no se envía a Google.</li>
+        <li><strong>Google (Google LLC) — modelo Gemma <code>gemma-4-26b-a4b-it</code>, accedido a través de la Gemini API / Google AI Studio en la <strong>cuota no pagada (gratis)</strong>:</strong> esta función <strong>no</strong> se ejecuta en la cuota de pago de Google. Recibe el texto del mensaje del chatbot (≤1500 caracteres), hasta las últimas 20 entradas de historial previo (10 pares de mensaje y respuesta), el texto de persona configurado por el admin del servidor y hasta 3 entradas de conocimiento Q&amp;A del admin que coincidan. En la importación de conocimiento el mismo modelo recibe además el texto de hasta 500 mensajes del canal que el administrador eligió —sin los de bots, sin los comandos y sin la autoría de cada mensaje— para proponer los pares de pregunta y respuesta; ese texto no se guarda. <strong>No</strong> recibe IDs de usuario de Discord, IDs de servidor, nombres de usuario ni avatares. El procesamiento puede ocurrir en servidores fuera de Argentina (transferencia internacional). <strong>Tratamiento por parte de Google:</strong> al tratarse de la cuota no pagada, según los Términos Adicionales del Gemini API (vigentes desde el 23 de marzo de 2026), Google puede utilizar el contenido enviado y las respuestas generadas para <em>proporcionar, mejorar y desarrollar</em> sus productos, servicios y tecnologías de aprendizaje automático, y <strong>revisores humanos pueden leer, anotar y procesar</strong> la entrada y la salida de la API. Ese tratamiento <strong>no</strong> se aplica a la cuota de pago. Quien use el chatbot con este modelo debe saber que su mensaje y la respuesta del modelo pueden ser utilizados por Google de esa manera. La búsqueda de las entradas de conocimiento es local (puntuación por palabras en el propio servidor) y no se envía a Google.</li>
         <li><strong>WeatherAPI:</strong> solo el nombre de la ciudad que escribió el usuario (comando de clima).</li>
         <li><strong>YouTube Data API v3 (Google):</strong> solo el término de búsqueda escrito por el usuario.</li>
         <li><strong>Open Trivia DB (opentdb.com):</strong> el comando <code>/trivia</code> obtiene las preguntas de opentdb.com. No se envía ningún dato de usuario: la solicitud solo incluye la categoría y la dificultad elegidas. Las preguntas se publican bajo licencia CC BY-SA 4.0.</li>
@@ -595,7 +604,7 @@
       </p>
 
       <footer>
-        Última actualización / Last updated: 2026-12-13 - Versión 2.19<br />
+        Última actualización / Last updated: 2026-12-13 - Versión 2.20<br />
         Contacto: neceldev@gmail.com
       </footer>
     </section>
@@ -641,8 +650,8 @@
         counter parsing. The optional <code>!</code>-prefixed chatbot feature is
         <strong>active</strong> and has a tightly bounded scope: it processes <strong>only</strong>
         messages beginning with <code>!</code>, and <strong>only</strong> in the chatbot channel an
-        administrator has configured for the server. No other message in the server is sent to any
-        external provider or stored.
+        administrator has configured for the server. Apart from the two read exceptions detailed below,
+        no other message in the server is sent to any external provider or stored.
       </p>
       <p>
         It only persists what the table in section 3 lists. It does <strong>not</strong> log or store general chat.
@@ -650,9 +659,18 @@
         author and the timestamp are read — never the text or attachments.
       </p>
       <p>
-        There is one narrow, explicit exception: when a support ticket is closed, the bot reads that private
-        channel's messages to build the transcript it hands to the server (see section 3). That read happens
-        once, at close time, and the transcript is not stored in the bot's database.
+        There are two narrow, explicit exceptions. The first is a support ticket closing: the bot reads that
+        private channel's messages to build the transcript it hands to the server (see section 3). That read
+        happens once, at close time, and the transcript is not stored in the bot's database.
+      </p>
+      <p>
+        The second is knowledge import: when a server administrator runs <code>/knowledge import</code> and
+        picks a channel, the bot reads up to 500 messages from that channel (200 by default), drops bot and
+        command messages and trivial text, and sends the text of the rest to the same AI provider so it can
+        propose question/answer pairs. An administrator asks for that read and it is limited to the channel
+        they name; the channel text is not stored and each message's authorship is not kept. Only the entries
+        the administrator approves in the review panel stay stored (see section 3), and the command requires
+        the paid-access <code>ai.knowledge</code> module.
       </p>
 
       <h2>3. What is stored</h2>
@@ -795,7 +813,7 @@
           </tr>
           <tr>
             <td>Server knowledge base (admin Q&amp;A, max 50 entries/guild)</td>
-            <td>Stored indefinitely until removed with <code>/knowledge remove</code>. Sent to the AI provider as context.</td>
+            <td>Stored indefinitely until removed with <code>/knowledge remove</code>. Written by an administrator with <code>/knowledge add</code>, or approved from the <code>/knowledge import</code> review panel; in neither case is the channel message they came from stored. Sent to the AI provider as context.</td>
             <td>Indefinite until removed via <code>/knowledge remove</code> or until the bot is removed from the server.</td>
           </tr>
           <tr>
@@ -877,7 +895,7 @@
       <h2>4. Third parties</h2>
       <p>Exact data flows with third parties:</p>
       <ul>
-        <li><strong>Google (Google LLC) — Gemma model <code>gemma-4-26b-a4b-it</code>, accessed through the Gemini API / Google AI Studio on the <strong>unpaid (free) quota</strong>:</strong> this feature does <strong>not</strong> run on Google's paid quota. It receives the chatbot message text (≤1500 chars), up to the last 20 previous history entries (10 message/response pairs), the server's admin-configured persona text, and up to 3 matching admin Q&amp;A knowledge entries. It will <strong>not</strong> receive Discord user IDs, guild IDs, usernames, or avatars. Processing may occur on servers outside Argentina (international transfer). <strong>Google's handling of the data:</strong> because this is the unpaid quota, under the Gemini API Additional Terms of Service (in effect since 23 March 2026) Google may use the submitted content and the generated responses to <em>provide, improve and develop</em> its products, services and machine-learning technologies, and <strong>human reviewers may read, annotate and process</strong> the API input and output. That handling does <strong>not</strong> apply to the paid quota. Anyone using the chatbot with this model should know that their message and the model's reply may be used by Google in that way. The knowledge lookup is local (word-overlap scoring on the bot's own server) and is not sent to Google.</li>
+        <li><strong>Google (Google LLC) — Gemma model <code>gemma-4-26b-a4b-it</code>, accessed through the Gemini API / Google AI Studio on the <strong>unpaid (free) quota</strong>:</strong> this feature does <strong>not</strong> run on Google's paid quota. It receives the chatbot message text (≤1500 chars), up to the last 20 previous history entries (10 message/response pairs), the server's admin-configured persona text, and up to 3 matching admin Q&amp;A knowledge entries. For knowledge import, the same model also receives the text of up to 500 messages from the channel the administrator picked — without bot messages, command messages or per-message authorship — so it can propose the question/answer pairs; that text is not stored. It will <strong>not</strong> receive Discord user IDs, guild IDs, usernames, or avatars. Processing may occur on servers outside Argentina (international transfer). <strong>Google's handling of the data:</strong> because this is the unpaid quota, under the Gemini API Additional Terms of Service (in effect since 23 March 2026) Google may use the submitted content and the generated responses to <em>provide, improve and develop</em> its products, services and machine-learning technologies, and <strong>human reviewers may read, annotate and process</strong> the API input and output. That handling does <strong>not</strong> apply to the paid quota. Anyone using the chatbot with this model should know that their message and the model's reply may be used by Google in that way. The knowledge lookup is local (word-overlap scoring on the bot's own server) and is not sent to Google.</li>
         <li><strong>WeatherAPI:</strong> only the city name the user typed (weather lookup command).</li>
         <li><strong>YouTube Data API v3 (Google):</strong> only the search term typed by the user.</li>
         <li><strong>Open Trivia DB (opentdb.com):</strong> the <code>/trivia</code> command fetches its questions from opentdb.com. No user data is sent: the request only includes the selected category and difficulty. Questions are published under the CC BY-SA 4.0 license.</li>
@@ -1029,7 +1047,7 @@
       </p>
 
       <footer>
-        Última actualización / Last updated: 2026-12-13 - Versión 2.19<br />
+        Última actualización / Last updated: 2026-12-13 - Versión 2.20<br />
         Contact: neceldev@gmail.com
       </footer>
     </section>
