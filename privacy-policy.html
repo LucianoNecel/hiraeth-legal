@@ -327,8 +327,8 @@
           </tr>
           <tr>
             <td>Sorteos (<code>/giveaway</code>)</td>
-            <td>ID de usuario del anfitrión y de los participantes, IDs de servidor, canal y mensaje, el premio como texto libre escrito por el anfitrión (máx. 250 caracteres), el ID del rol requerido si se configuró, y marcas de tiempo de finalización, cierre y sorteo.</td>
-            <td>Se purga automáticamente 7 días después del cierre mediante un índice TTL. Los participantes pueden retirar su participación antes del cierre; <code>/data delete</code> retira el ID del usuario de las listas de participantes y ganadores y anonimiza el ID del anfitrión, conservando el registro del servidor. El premio lo entrega el anfitrión, no Hiraeth.</td>
+            <td>ID de usuario del anfitrión y de los participantes, IDs de servidor, canal y mensaje, el premio como texto libre escrito por el anfitrión (máx. 250 caracteres), el ID del rol requerido si se configuró, los umbrales opcionales de entrada (antigüedad mínima de la cuenta y del miembro en días, nivel mínimo de XP), la configuración opcional de entradas extra (ID del rol de bonificación y cantidad de entradas) junto con los IDs de los participantes que las recibieron, y marcas de tiempo de finalización, cierre y sorteo.</td>
+            <td>Se purga automáticamente 7 días después del cierre mediante un índice TTL. Los participantes pueden retirar su participación antes del cierre; <code>/data delete</code> retira el ID del usuario de las listas de participantes, entradas extra y ganadores y anonimiza el ID del anfitrión, conservando el registro del servidor. El premio lo entrega el anfitrión, no Hiraeth.</td>
           </tr>
           <tr>
             <td>Citas guardadas (<code>/quote</code>)</td>
@@ -604,7 +604,7 @@
       </p>
 
       <footer>
-        Última actualización / Last updated: 2026-12-13 - Versión 2.20<br />
+        Última actualización / Last updated: 2026-12-20 - Versión 2.21<br />
         Contacto: neceldev@gmail.com
       </footer>
     </section>
@@ -783,8 +783,8 @@
           </tr>
           <tr>
             <td>Giveaways (<code>/giveaway</code>)</td>
-            <td>User ID of the host and of the participants, guild, channel and message IDs, the prize as free text written by the host (max 250 characters), the required role ID if one was configured, and end, close and draw timestamps.</td>
-            <td>Auto-purged 7 days after closing via a TTL index. Participants can leave before it closes; <code>/data delete</code> removes the user ID from the participant and winner lists and anonymizes the host ID while preserving the server's record. The prize is delivered by the host, not by Hiraeth.</td>
+            <td>User ID of the host and of the participants, guild, channel and message IDs, the prize as free text written by the host (max 250 characters), the required role ID if one was configured, the optional entry thresholds (minimum account and server membership age in days, minimum XP level), the optional bonus-entry configuration (bonus role ID and ticket count) together with the IDs of the participants who received them, and end, close and draw timestamps.</td>
+            <td>Auto-purged 7 days after closing via a TTL index. Participants can leave before it closes; <code>/data delete</code> removes the user ID from the participant, bonus-entrant and winner lists and anonymizes the host ID while preserving the server's record. The prize is delivered by the host, not by Hiraeth.</td>
           </tr>
           <tr>
             <td>Saved quotes (<code>/quote</code>)</td>
@@ -1047,7 +1047,7 @@
       </p>
 
       <footer>
-        Última actualización / Last updated: 2026-12-13 - Versión 2.20<br />
+        Última actualización / Last updated: 2026-12-20 - Versión 2.21<br />
         Contact: neceldev@gmail.com
       </footer>
     </section>
