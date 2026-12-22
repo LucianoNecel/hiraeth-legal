@@ -316,6 +316,11 @@
             <td>Sin TTL: la fila se elimina al terminar o cancelarse la partida y en el barrido de mesas abandonadas, y las mesas de un servidor se borran cuando el bot es retirado de él. <code>/data delete</code> cancela y reembolsa las partidas del usuario que todavía puedan deber monedas —la apuesta del propio usuario se pierde, porque su monedero se elimina en la misma operación, mientras que la de los demás jugadores se devuelve— y solo borra la fila cuando ninguna butaca pueda seguir debiendo un reembolso. <code>/data export</code> entrega únicamente la participación del usuario: la apuesta, la fase, si era anfitrión, jugador o ganador, y la fecha.</td>
           </tr>
           <tr>
+            <td>Lotería de monedas (<code>/lottery</code>)</td>
+            <td>ID de servidor, estado de la ronda, instante del sorteo y, por cada boleto, el ID del usuario y la marca de compra, además del ID del ganador cuando lo hay, la cantidad de boletos y el premio congelados, las marcas de sorteo, pago, anuncio, cancelación y cierre, y los IDs de quienes ya reclamaron su reembolso. No se guarda contenido de mensajes ni texto libre.</td>
+            <td>Las rondas cerradas se purgan automáticamente 30 días después de su cierre mediante un índice TTL; las rondas de un servidor se borran sin reembolsos cuando el bot es retirado de él. <code>/data delete</code> retira los boletos del usuario de las rondas abiertas, en sorteo o canceladas —la apuesta se pierde sin reembolso—, quita su ID de las listas de reembolso y anonimiza su ID como ganador; en las rondas ya sorteadas los boletos se conservan como registro congelado del pozo hasta que el TTL los purga. <code>/data export</code> entrega únicamente su propia participación: cantidad de boletos, si ganó, premio y fecha del sorteo.</td>
+          </tr>
+          <tr>
             <td>Estadísticas de trivia (<code>/trivia</code>)</td>
             <td>ID de usuario y estadísticas numéricas (respuestas correctas, partidas jugadas, racha actual, mejor racha y fecha del último juego). No se almacena contenido de mensajes ni texto de las preguntas o respuestas.</td>
             <td>Indefinida mientras el bot esté en ese servidor. Las estadísticas son por miembro y por servidor, se eliminan cuando el bot es retirado del servidor y también con <code>/data delete</code>.</td>
@@ -482,9 +487,10 @@
         marcadores diarios de aniversarios, los trabajos programados de ese servidor, la configuración que
         escribieron sus administradores, su configuración de canales de estadísticas, sus citas guardadas y su
         numeración de citas, su numeración de sugerencias, la economía virtual y las estadísticas de juegos de
-        ese servidor —una fila por miembro y por servidor, con sus saldos, inventarios y contadores— y sus partidas de ruleta; las sesiones de juego
-        activas de ese servidor se cierran automáticamente, y las monedas apostadas en sus partidas de ruleta
-        sin terminar se devuelven antes de que esas partidas se borren. La purga es por
+        ese servidor —una fila por miembro y por servidor, con sus saldos, inventarios y contadores—, sus partidas de ruleta y sus rondas de lotería; las sesiones de juego
+        activas de ese servidor se cierran automáticamente, las monedas apostadas en sus partidas de ruleta
+        sin terminar se devuelven antes de que esas partidas se borren y las rondas de lotería se borran
+        sin reembolsos. La purga es por
         mejor esfuerzo y se ejecuta de forma independiente por categoría de datos, de modo que un fallo en una
         categoría no impide el borrado de las demás. Las tareas personales, en cambio, están vinculadas a la
         cuenta de cada usuario a través de todos los servidores, no dependen de un solo servidor y no se eliminan
@@ -494,7 +500,7 @@
         eliminando o solicitando la supresión de todos sus datos en cualquier momento mediante
         <code>/data</code> o escribiendo a <code>neceldev@gmail.com</code> (objetivo de respuesta: dentro de
         los 30 días). Los dos TTL de analítica son de 400 días para los contadores diarios y de 35 días para
-        los marcadores de miembro activo; el de los tickets de soporte es de 30 días desde el cierre, el marcador
+        los marcadores de miembro activo; el de los tickets de soporte y el de la lotería son de 30 días desde el cierre, el marcador
         diario de aniversarios es de 7 días desde la reserva, y el
         catálogo de ofertas y el registro de anuncios se purgan a los 90 días —el primero desde que termina
         la promoción, el segundo desde la publicación—, mientras que las notificaciones de ofertas no vencen solas.
@@ -538,6 +544,7 @@
         <li>Destacados del starboard: se eliminan cuando se borra el mensaje original, o con <code>/data delete</code></li>
         <li>Canales de voz temporales: se cierran cuando el canal queda vacío, con <code>/tempvoice delete</code> o con <code>/data delete</code></li>
         <li>Sorteos: se purgan automáticamente 7 días después del cierre, o con <code>/data delete</code></li>
+        <li>Lotería de monedas: se purga automáticamente 30 días después del cierre; <code>/data delete</code> retira tus boletos de las rondas abiertas, en sorteo o canceladas (la apuesta se pierde) y anonimiza tu ID como ganador</li>
         <li>Encuestas: se purgan automáticamente 7 días después del cierre, o con <code>/data delete</code>, que retira tus votos y anonimiza la autoría de las encuestas que creaste</li>
         <li>Citas guardadas: <code>/quote remove</code>, o <code>/data delete</code>, que anonimiza tu autoría y conserva el texto y la numeración del servidor</li>
         <li>Noches de cine: <code>/data delete</code> retira tus votos y, con ellos, la reseña escrita que hayas dejado, y te anonimiza en las propuestas que propusiste, cancelaste o editaste</li>
@@ -604,7 +611,7 @@
       </p>
 
       <footer>
-        Última actualización / Last updated: 2026-12-20 - Versión 2.21<br />
+        Última actualización / Last updated: 2026-12-22 - Versión 2.22<br />
         Contacto: neceldev@gmail.com
       </footer>
     </section>
@@ -772,6 +779,11 @@
             <td>No TTL: the row is removed when the match ends or is cancelled and by the abandoned-table sweep, and a server's tables are deleted when the bot is removed from it. <code>/data delete</code> cancels and refunds the user's matches that may still owe coins — the user's own bet is forfeited, because their wallet is deleted in the same operation, while every other player's bet is returned — and only deletes the row once no seat can still owe a refund. <code>/data export</code> returns the user's own participation only: the bet, the phase, whether they were host, player or winner, and the date.</td>
           </tr>
           <tr>
+            <td>Coin lottery (<code>/lottery</code>)</td>
+            <td>Guild ID, round status, draw instant and, for each ticket, the user ID and purchase timestamp, plus the winner ID when there is one, the frozen ticket count and prize, the draw, payout, announcement, cancellation and close timestamps, and the IDs of those who already claimed their refund. No message content or free text is stored.</td>
+            <td>Closed rounds are auto-purged 30 days after closing via a TTL index; a server's rounds are deleted without refunds when the bot is removed from it. <code>/data delete</code> removes the user's ticket rows from open, drawing or cancelled rounds — the stake is forfeited without a refund —, removes their ID from refund claims and anonymizes their winner ID; on already drawn rounds ticket rows are kept as the frozen record of the pot until the TTL purges them. <code>/data export</code> returns the user's own participation only: ticket count, whether they won, prize and draw date.</td>
+          </tr>
+          <tr>
             <td>Trivia stats (<code>/trivia</code>)</td>
             <td>User ID and numeric stats (correct answers, games played, current streak, best streak, and last-played date). No message content and no question or answer text is stored.</td>
             <td>Indefinite while the bot is in that server. Stats are per member and per server; they are deleted when the bot is removed from the server and by <code>/data delete</code>.</td>
@@ -933,15 +945,15 @@
         daily markers, that server's scheduled jobs, the configuration its administrators wrote, its
         stat-channel configuration, its saved quotes and quote numbering, its suggestion numbering, the virtual
         economy and game statistics of that server — one row per member per server, with their balances,
-        inventories and counters — and its
-        roulette matches; active game sessions in that server are automatically ended, and any coins staked
-        in its unfinished roulette matches are refunded before those matches are deleted. The purge is best-effort and runs independently per data
+        inventories and counters —, its roulette matches and its lottery rounds; active game sessions in that server are automatically ended, any coins staked
+        in its unfinished roulette matches are refunded before those matches are deleted, and its lottery rounds
+        are deleted without refunds. The purge is best-effort and runs independently per data
         category, so a failure in one category does not prevent the others from being deleted. Personal tasks, by contrast, are tied to the user's account across all servers and are not
         bound to a single server and are not removed by this purge. Because the server's configuration is
         deleted as well, a server that invites Hiraeth again starts from a clean configuration. Anyone can still delete or request erasure of all of
         their data at any time via <code>/data</code> or by emailing <code>neceldev@gmail.com</code> (target
         response time: within 30 days). The two analytics TTLs are 400 days for the daily counters and 35 days
-        for the active-member markers; the support-ticket TTL is 30 days after closing, the anniversary daily
+        for the active-member markers; the support-ticket and lottery TTLs are 30 days after closing, the anniversary daily
         marker is 7 days after it was claimed, and the deal
         catalogue and the announcement records are purged at 90 days — the catalogue from the moment the
         promotion ends, the announcement records from the moment of posting — while deal notifications do
@@ -985,6 +997,7 @@
         <li>Starboard highlights: removed when the original message is deleted, or with <code>/data delete</code></li>
         <li>Temporary voice channels: closed when the channel is emptied, with <code>/tempvoice delete</code>, or with <code>/data delete</code></li>
         <li>Giveaways: auto-purged 7 days after closing, or with <code>/data delete</code></li>
+        <li>Coin lottery: auto-purged 30 days after closing; <code>/data delete</code> removes your tickets from open, drawing or cancelled rounds (the stake is forfeited) and anonymizes your winner ID</li>
         <li>Polls: auto-purged 7 days after closing, or with <code>/data delete</code>, which removes your votes and anonymizes the authorship of the polls you created</li>
         <li>Saved quotes: <code>/quote remove</code>, or <code>/data delete</code>, which anonymizes your attribution and keeps the text and the server's numbering</li>
         <li>Movie nights: <code>/data delete</code> removes your votes and, with them, any written review you left, and anonymizes you in the proposals you proposed, cancelled or edited</li>
@@ -1047,7 +1060,7 @@
       </p>
 
       <footer>
-        Última actualización / Last updated: 2026-12-20 - Versión 2.21<br />
+        Última actualización / Last updated: 2026-12-22 - Versión 2.22<br />
         Contact: neceldev@gmail.com
       </footer>
     </section>

@@ -176,6 +176,7 @@
         <ul>
           <li>Mini-juegos: Wordle (solo y PvP), Batalla Naval, Mar de Palabras, tatetí (tic-tac-toe), buscaminas, prueba de mecanografía, y trivia (<code>/trivia</code>); además, el Wordle diario global (<code>/wordledaily</code>) se juega en hilos privados con una clasificación agregada.</li>
           <li>Una economía puramente virtual (monedas obtenidas por uso diario, trabajo y juegos; tienda, inventarios, intercambios entre usuarios, un volteo de moneda <code>/bet</code> y objetos que se pueden abrir).</li>
+          <li>Lotería de monedas (<code>/lottery</code>): una lotería semanal opcional por servidor; los administradores la activan y los miembros compran boletos con monedas virtuales del servidor. Al sorteo, el pozo completo se paga en monedas virtuales a un único ganador.</li>
           <li>XP, niveles, tarjetas de rango, temporadas por aniversario del servidor y resúmenes de <code>/wrapped</code>.</li>
           <li>Encuestas, recordatorios (por mensaje directo o canal), cumpleaños, listas de tareas, contador comunitario, propuestas de noche de película y, en los servidores con acceso pago, reseñas escritas sobre cada película.</li>
           <li>Sorteos (<code>/giveaway</code>): el anfitrión publica un premio en texto libre y los usuarios se inscriben con un botón; el bot sortea ganadores al vencer el plazo. Hiraeth no entrega el premio ni lo garantiza.</li>
@@ -318,6 +319,9 @@
         </p>
         <p>
           <span class="num">7.24.</span> Ruleta rusa: cada mesa guarda los IDs de servidor, canal y mensaje, el ID del anfitrión, la apuesta por jugador (de 100 a 5000 monedas virtuales), la fase de la partida, el ID del ganador, el estado del pago del premio y, por cada jugador, su ID de usuario con marcas de ingreso, pago, eliminación y reembolso, además del turno, la posición del cargador, la ronda, el pozo acumulado y el instante de cierre del vestíbulo; no se guarda contenido de mensajes. No hay TTL: la mesa se elimina al terminar o cancelarse la partida y en el barrido de mesas abandonadas, y las mesas de un servidor se borran cuando el bot es retirado de él. <code>/data delete</code> cancela y reembolsa las partidas del usuario que todavía puedan deber monedas: la apuesta del propio usuario se pierde, porque su monedero se elimina en la misma operación, mientras que la de los demás jugadores se devuelve, y la fila solo se borra cuando ninguna butaca pueda seguir debiendo un reembolso. <code>/data export</code> entrega únicamente la participación del usuario (apuesta, fase, papeles y fecha).
+        </p>
+        <p>
+          <span class="num">7.25.</span> Lotería de monedas: cada ronda guarda el ID de servidor, el estado, el instante del sorteo y de su inicio, los boletos (ID de usuario y marca de compra), el ID del ganador, la cantidad de boletos y el premio congelados, las marcas de sorteo, pago, anuncio, cancelación y cierre y los IDs de quienes ya reclamaron su reembolso; no se guarda contenido de mensajes ni texto libre. Las rondas cerradas se purgan automáticamente 30 días después de su cierre mediante un índice TTL, y las rondas de un servidor se borran sin reembolsos cuando el bot es retirado de él. Los boletos se pagan con monedas virtuales del servidor y el ganador recibe el pozo completo en monedas virtuales; no hay valor en dinero real y rige la sección 4. Si un administrador desactiva la lotería con una ronda abierta (<code>/lottery disable</code>), los boletos de esa ronda se reembolsan en monedas virtuales, salvo quienes hayan solicitado la supresión de sus datos. <code>/data delete</code> retira los boletos del usuario de las rondas abiertas, en sorteo o canceladas —la apuesta se pierde sin reembolso—, quita su ID de las listas de reembolso y anonimiza su ID como ganador; en las rondas ya sorteadas los boletos se conservan como registro congelado del pozo hasta que el TTL los purga. <code>/data export</code> entrega únicamente la participación del usuario (cantidad de boletos, si ganó, premio y fecha del sorteo).
         </p>
 
       </div>
@@ -475,6 +479,7 @@
         <ul>
           <li>Mini-games: Wordle (solo and PvP), Battleship, Sea of Words, tic-tac-toe, minesweeper, typing test, and trivia (<code>/trivia</code>); in addition, the global daily Wordle (<code>/wordledaily</code>) is played in private threads with an aggregated ranking.</li>
           <li>A purely virtual economy (coins earned via daily use, work, and games; shop, inventories, player-to-player trades, a <code>/bet</code> coin-flip, and openable items).</li>
+          <li>Coin lottery (<code>/lottery</code>): an optional weekly lottery per server; administrators arm it and members buy tickets with the server's virtual coins. At the draw, the full pot is paid in virtual coins to a single winner.</li>
           <li>XP, levels, rank cards, server-anniversary seasons, and <code>/wrapped</code> summaries.</li>
           <li>Polls, reminders (delivered by DM or channel), birthdays, to-do lists, community counter, and movie-night proposals, plus written reviews on each movie on servers with paid access.</li>
           <li>Giveaways (<code>/giveaway</code>): a host publishes a free-text prize and users enter with a button; the bot draws winners when the deadline passes. Hiraeth does not deliver or guarantee the prize.</li>
@@ -618,6 +623,9 @@
         <p>
           <span class="num">7.24.</span> Russian roulette: each table stores the guild, channel and message IDs, the host's user ID, each player's bet (100 to 5000 virtual coins), the match phase, the winner's ID, the prize payout state and, for each player, their user ID with join, payment, elimination and refund marks, plus the turn, the chamber position, the round, the accumulated pot and the lobby close instant; no message content is stored. There is no TTL: the table is removed when the match ends or is cancelled and by the abandoned-table sweep, and a server's tables are deleted when the bot is removed from it. <code>/data delete</code> cancels and refunds the user's matches that may still owe coins: the user's own bet is forfeited, because their wallet is deleted in the same operation, while every other player's bet is returned, and the row is only deleted once no seat can still owe a refund. <code>/data export</code> returns the user's own participation only (bet, phase, roles and date).
         </p>
+        <p>
+          <span class="num">7.25.</span> Coin lottery: each round stores the guild ID, the status, the draw instant and draw start, the tickets (user ID and purchase timestamp), the winner ID, the frozen ticket count and prize, the draw, payout, announcement, cancellation and close timestamps and the IDs of those who already claimed their refund; no message content or free text is stored. Closed rounds are auto-purged 30 days after closing via a TTL index, and a server's rounds are deleted without refunds when the bot is removed from it. Tickets are bought with the server's virtual coins and the winner receives the full pot in virtual coins; there is no real-money value and section 4 applies. If an administrator disables the lottery with an open round (<code>/lottery disable</code>), that round's tickets are refunded in virtual coins, except for members who requested erasure of their data. <code>/data delete</code> removes the user's ticket rows from open, drawing or cancelled rounds — the stake is forfeited without a refund —, removes their ID from refund claims and anonymizes their winner ID; on already drawn rounds ticket rows are kept as the frozen record of the pot until the TTL purges them. <code>/data export</code> returns the user's own participation only (ticket count, whether they won, prize and draw date).
+        </p>
 
       </div>
 
@@ -731,7 +739,7 @@
 
     <!-- ============ FOOTER ============ -->
     <footer>
-      <p>Última actualización / Last updated: 2026-12-20 - Versión 2.12</p>
+      <p>Última actualización / Last updated: 2026-12-22 - Versión 2.13</p>
       <p>Contacto / Contact: <a href="mailto:neceldev@gmail.com">neceldev@gmail.com</a></p>
     </footer>
 
