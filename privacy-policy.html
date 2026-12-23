@@ -163,7 +163,8 @@
       <p>
         Hiraeth es un bot de Discord gratuito. Esta política explica qué datos maneja el bot, qué
         datos guarda, con qué terceros se comparten, durante cuánto tiempo y qué derechos tienes
-        bajo la ley argentina. No usamos cookies, ni analítica web, ni publicidad, ni vendemos datos.
+        bajo la ley argentina. No usamos analítica web, ni publicidad, ni vendemos datos. Las únicas
+        cookies son las del panel web opcional con inicio de sesión de Discord, descritas abajo.
       </p>
 
       <h2>1. Datos de identidad</h2>
@@ -430,6 +431,11 @@
             <td>Identificador estable del trabajo, ID del servidor, tipo de función, el horario (con la zona horaria del servidor) y la carga propia de esa función —por ejemplo el ID de usuario y de rol de un rol temporal, o el número interno de un anuncio—, además del próximo instante de ejecución, las marcas de la última ejecución y de la reserva en curso, y contadores de ejecuciones y fallos. No contiene contenido de mensajes.</td>
             <td>Un trabajo de una sola ejecución se elimina en cuanto se completa; los recurrentes (anuncios, aniversarios y la carrera semanal de XP) persisten mientras la función siga programada y se eliminan cuando se desregistra, cuando el servidor desactiva la función o cuando el bot es retirado del servidor. <code>/data delete</code> borra los trabajos cuya carga referencia al usuario.</td>
           </tr>
+          <tr>
+            <td>Sesiones del panel web (inicio de sesión con Discord, modelo <code>WebSession</code>)</td>
+            <td>ID de usuario de Discord; el token de acceso y el token de actualización de OAuth de Discord, cifrados con AES-256-GCM (nunca en texto plano); el hash SHA-256 del token de sesión (el token en claro vive solo en la cookie del navegador); el hash SHA-256 del token CSRF que protege el formulario de cierre de sesión; y marcas de tiempo de creación, último uso y vencimiento. El panel lee en vivo desde Discord el ID de la cuenta y la lista de servidores del usuario; solo el ID de usuario se guarda con la sesión. <strong>No</strong> se guarda nombre de usuario, correo, conexiones, lista de amigos, contenido de mensajes, configuración de servidores, datos de pago ni direcciones IP.</td>
+            <td>Vencimiento absoluto de 7 días después del inicio de sesión como máximo e inactividad de 24 horas; las sesiones vencidas o inactivas se eliminan y un índice TTL de MongoDB borra los documentos automáticamente al vencer (una sesión vencida no se puede usar aunque todavía no se haya limpiado). Al cerrar sesión se borra la fila de inmediato y se solicita a Discord la revocación del token de acceso, con el mejor esfuerzo posible. <code>/data delete</code> elimina todas las sesiones del panel del usuario.</td>
+          </tr>
         </tbody>
       </table>
       <p class="note">
@@ -439,6 +445,14 @@
         archivo de texto al canal de registro configurado por el servidor o, si no hay ninguno, al mensaje
         directo de quien abrió el ticket. Hiraeth no guarda esa transcripción en su base de datos: queda
         únicamente en el canal o el mensaje directo de Discord que la recibe, bajo el control de ese servidor.
+      </p>
+      <p class="note">
+        <strong>Cookies del panel web:</strong> las páginas públicas no usan cookies. El panel web opcional
+        envía dos cookies propias, de host, con <code>HttpOnly; Secure; SameSite=Lax</code>:
+        <code>hiraeth_session</code> (ruta <code>/</code>, <code>Max-Age=604800</code>, 7 días) contiene un
+        token aleatorio opaco que autentica el panel, y <code>hiraeth_oauth</code> (ruta <code>/auth</code>,
+        <code>Max-Age=600</code>, 10 minutos) guarda el estado y el PKCE del inicio de sesión y se borra
+        cuando vuelve la respuesta de Discord. No hay cookies de analítica, publicidad ni rastreo.
       </p>
 
       <h2>4. Terceros</h2>
@@ -453,8 +467,8 @@
         <li><strong>BotBoard (botboard.gg):</strong> el directorio público donde se lista el bot. Cada 30 minutos, y al arrancar, Hiraeth le envía <strong>un solo dato</strong>: el número de servidores en los que está instalado, para que la ficha pública no muestre un conteo atrasado. La solicitud no incluye el ID de ningún servidor, ni datos de miembros, ni mensajes, ni comandos, ni nombres. Si el operador de la instancia no configura el token del directorio, no se envía nada.</li>
         <li><strong>DiscordForge (discordforge.org):</strong> el otro directorio público donde se lista el bot. Cada 5 minutos Hiraeth le envía un latido (<em>heartbeat</em>) para que el directorio sepa que el bot sigue en línea, y cada 30 minutos, y al arrancar, le envía <strong>un solo dato</strong>: el número de servidores en los que está instalado. La solicitud no incluye el ID de ningún servidor, ni datos de miembros, ni mensajes, ni comandos, ni nombres. La solicitud se autentica con la clave del directorio que configura el operador, que identifica la ficha y no acompaña dato alguno de los miembros. Si el operador de la instancia no configura esa clave, no se envía nada.</li>
         <li><strong>Mercado Pago (Mercado Libre S.R.L.):</strong> el proveedor de pago detrás del checkout autoservicio de los módulos opcionales. Cuando un administrador del servidor compra un plan, la página de pago la aloja el proveedor y es el proveedor quien recibe el nombre, el correo, la identificación y el medio de pago de quien paga, junto con el importe, bajo sus propios términos y su política de privacidad. Lo que recibe el bot es el resultado del pago —si fue aprobado, su importe y su moneda, y los identificadores que el proveedor asigna a la transacción—, nunca el medio de pago ni la identidad de quien pagó. Con esa solicitud no se envía ningún dato de los miembros del servidor.</li>
-        <li><strong>Discord (Discord Inc.):</strong> plataforma que aloja inherentemente todos los IDs/contenidos.</li>
-        <li><strong>Base de datos:</strong> MongoDB utilizada por el bot; el acceso está restringido al operador. Sin cookies, sin analítica web, sin publicidad, sin venta de datos.</li>
+        <li><strong>Discord (Discord Inc.):</strong> plataforma que aloja inherentemente todos los IDs/contenidos. Para el inicio de sesión del panel web se usa OAuth2 Authorization Code con PKCE (S256), con los alcances <code>identify</code> y <code>guilds</code> y la URI de redirección <code>https://hiraeth-bot.onrender.com/auth/callback</code>: Hiraeth llama a <code>https://discord.com/oauth2/authorize</code>, <code>https://discord.com/api/oauth2/token</code>, <code>https://discord.com/api/oauth2/token/revoke</code>, <code>https://discord.com/api/users/@me</code> y <code>https://discord.com/api/users/@me/guilds</code>. El panel lee en vivo el ID de la cuenta y la lista de servidores que el usuario puede gestionar (con <em>Manage Server</em> o como propietario) y comprueba ese permiso en cada solicitud; esa lista no se almacena. El operador configura el secreto del cliente; Discord es el único tercero del inicio de sesión del panel.</li>
+        <li><strong>Base de datos:</strong> MongoDB utilizada por el bot y por las sesiones del panel; el acceso está restringido al operador. Sin analítica web, sin publicidad, sin venta de datos; las únicas cookies son las del panel web.</li>
       </ul>
       <p class="note">
         Ninguna clave de API se expone nunca a los usuarios.
@@ -473,6 +487,13 @@
         Los datos <strong>no</strong> se borran automáticamente cuando un usuario sale de un servidor.
         Las solicitudes de supresión son el medio por el cual los usuarios cierran esa brecha.
         Lo señalamos con honestidad.
+      </p>
+      <p>
+        Las sesiones del panel web son independientes de los datos de servidor: vencen a los 7 días del
+        inicio de sesión como máximo y tras 24 horas de inactividad, se eliminan al cerrar sesión (con
+        revocación del token de acceso ante Discord, con el mejor esfuerzo posible) y se borran automáticamente mediante un
+        índice TTL de MongoDB al vencer. <code>/data delete</code> elimina todas las sesiones del panel
+        asociadas al ID de usuario de Discord.
       </p>
       <p>
         Cuando Hiraeth es retirado de un servidor, se purgan automáticamente los datos almacenados de ese
@@ -551,12 +572,14 @@
         <li>Tareas: eliminación por tarea</li>
         <li>Notificaciones de ofertas: el servidor las elimina desde <code>/deals</code>; <code>/data delete</code> borra el ID del administrador que las creó</li>
         <li>Administradores de servidor: pueden eliminar las advertencias de su servidor (<code>/warns remove</code>), entradas de conocimiento y configuración.</li>
+        <li>Sesiones del panel web: se borran al cerrar sesión, por vencimiento o inactividad, o con <code>/data delete</code>, que elimina todas las sesiones del usuario.</li>
       </ul>
       <p>
         Los usuarios pueden ejercer su derecho de acceso y supresión directamente mediante el comando
         <code>/data</code> en cualquier servidor donde Hiraeth esté presente. <code>/data export</code>
         proporciona una copia legible por máquina de todos los datos personales almacenados;
-        <code>/data delete</code> los elimina de forma permanente.
+        <code>/data delete</code> los elimina de forma permanente, incluidas todas las sesiones del
+        panel web del usuario (proveedor de datos <code>web</code>).
       </p>
       <p class="note">
         Los registros de moderación vinculados a la administración del servidor son responsabilidad de los
@@ -567,25 +590,38 @@
       <h2>7. Postura de seguridad</h2>
       <p>
         El acceso a la base de datos está restringido al operador. Las llamadas externas usan HTTPS.
-        Ninguna clave secreta se expone a los usuarios. No hacemos afirmaciones adicionales más allá de
-        estas medidas.
+        Ninguna clave secreta se expone a los usuarios. Los tokens OAuth de Discord del panel se guardan
+        cifrados con AES-256-GCM, nunca en texto plano; el token de sesión y el token CSRF solo se
+        almacenan como hashes SHA-256, y el token de sesión en claro existe únicamente en la cookie
+        <code>HttpOnly</code> del navegador. No hacemos afirmaciones adicionales más allá de estas medidas.
       </p>
 
       <h2>8. El sitio web</h2>
       <p>
         Hiraeth tiene una página pública (la portada del bot, la guía de comandos y las páginas de error) servida
-        desde el mismo servidor que el bot. El sitio <strong>no</strong> usa cookies, ni <code>localStorage</code>,
-        ni analítica web, ni publicidad, ni formularios, ni cuentas de visitante. Todas sus fuentes, hojas de estilo
-        e imágenes se sirven desde ese mismo servidor: la página no carga ningún recurso de terceros y no ejecuta
-        JavaScript, así que quien la visita no es rastreado ni perfilado.
+        desde el mismo servidor que el bot. Esas páginas públicas <strong>no</strong> usan cookies, ni
+        <code>localStorage</code>, ni analítica web, ni publicidad, ni formularios, ni cuentas de visitante. Todas
+        sus fuentes, hojas de estilo e imágenes se sirven desde ese mismo servidor: no cargan ningún recurso de
+        terceros ni ejecutan JavaScript, así que quien las visita no es rastreado ni perfilado.
+      </p>
+      <p>
+        Además, Hiraeth ofrece un <strong>panel web opcional</strong> en
+        <code>https://hiraeth-bot.onrender.com</code> con inicio de sesión mediante Discord (OAuth2
+        Authorization Code con PKCE S256, alcances <code>identify</code> y <code>guilds</code>). El inicio de
+        sesión redirige a <code>https://discord.com/oauth2/authorize</code> y vuelve a
+        <code>https://hiraeth-bot.onrender.com/auth/callback</code>; el panel consulta la API de Discord para
+        autenticar a la persona y leer en vivo la lista de servidores que puede gestionar, sin almacenar esa
+        lista ni el nombre de usuario. Las dos cookies propias se describen en la sección 3 y los datos de la
+        sesión en la tabla de esa misma sección. El panel no tiene pagos, analítica, publicidad ni cookies de
+        rastreo, y no carga scripts, fuentes ni recursos de terceros.
       </p>
       <p>
         Lo único que el sitio procesa de quien lo visita es la dirección IP de la conexión, y solo durante un minuto:
         se guarda <strong>en memoria</strong> para limitar cuántas solicitudes puede hacer una misma dirección en ese
         lapso y así evitar que un flood tumbe al bot. No se escribe en disco ni en la base de datos, no se asocia a
         ningún usuario de Discord y se descarta al vencer la ventana. El registro operativo de cada solicitud anota
-        el método, la ruta, el código de respuesta y la duración, <strong>nunca</strong> la dirección IP. El sitio no
-        lee, no muestra y no almacena datos de ningún servidor de Discord.
+        el método, la ruta, el código de respuesta y la duración, <strong>nunca</strong> la dirección IP. Las páginas
+        públicas no leen, no muestran ni almacenan datos de ningún servidor de Discord.
       </p>
       <p>
         Antes de contar, esa dirección se reduce a su prefijo de red: si la conexión llega por IPv6, el límite se
@@ -611,7 +647,7 @@
       </p>
 
       <footer>
-        Última actualización / Last updated: 2026-12-22 - Versión 2.22<br />
+        Última actualización / Last updated: 2026-12-23 - Versión 2.23<br />
         Contacto: neceldev@gmail.com
       </footer>
     </section>
@@ -631,7 +667,8 @@
       <p>
         Hiraeth is a free Discord bot. This policy explains what data the bot handles, what data it stores,
         which third parties it shares data with, for how long, and what rights you have under Argentine law.
-        We do not use cookies, web analytics, advertising, or sell data.
+        We do not use web analytics, advertising, or sell data. The only cookies are those of the optional
+        web dashboard with Discord sign-in, described below.
       </p>
 
       <h2>1. Identity data</h2>
@@ -893,6 +930,11 @@
             <td>Stable job ID, guild ID, feature type, the schedule (with the server's time zone) and the feature's own payload — for example the user ID and role ID of a temporary role, or an announcement's internal number — plus the next run instant, the timestamps of the last run and of the claim in progress, and run and failure counters. No message content is stored.</td>
             <td>A single-run job is deleted as soon as it completes; recurring ones (announcements, anniversaries and the weekly XP race) persist while the feature stays scheduled and are removed when it is unregistered, when the server switches the feature off, or when the bot is removed from the server. <code>/data delete</code> removes the jobs whose payload references the user.</td>
           </tr>
+          <tr>
+            <td>Web dashboard sessions (Discord sign-in, <code>WebSession</code> model)</td>
+            <td>Discord user ID; the Discord OAuth access token and refresh token, encrypted/sealed with AES-256-GCM (never stored in plaintext); a SHA-256 hash of the session token (the raw token lives only in the browser cookie); a SHA-256 hash of the CSRF token protecting the sign-out form; and created, last-seen and expiry timestamps. The dashboard reads the account ID and the member's guild list live from Discord; only the user ID is persisted with the session. <strong>No</strong> username, email, connections, friend data, message content, guild configuration, payment data or IP addresses are stored.</td>
+            <td>Absolute expiry of 7 days after sign-in at the latest and a 24-hour idle timeout; expired or idle sessions are deleted and a MongoDB TTL index removes the documents automatically on expiry (an expired session is not usable even before cleanup). Signing out deletes the row immediately and asks Discord to revoke the access token on a best-effort basis. <code>/data delete</code> deletes all dashboard sessions for the user.</td>
+          </tr>
         </tbody>
       </table>
       <p class="note">
@@ -902,6 +944,14 @@
         file to the log channel the server configured or, if none is set, to the opener's direct messages.
         Hiraeth does not store that transcript in its database: it lives only in the Discord channel or direct
         message that received it, under that server's control.
+      </p>
+      <p class="note">
+        <strong>Web dashboard cookies:</strong> the public pages use no cookies. The optional web dashboard
+        sets two first-party, host-only cookies with <code>HttpOnly; Secure; SameSite=Lax</code>:
+        <code>hiraeth_session</code> (path <code>/</code>, <code>Max-Age=604800</code>, 7 days) holds an
+        opaque random token that authenticates the dashboard, and <code>hiraeth_oauth</code> (path
+        <code>/auth</code>, <code>Max-Age=600</code>, 10 minutes) holds the sign-in state and PKCE and is
+        cleared when the login callback returns. There are no analytics, advertising or tracking cookies.
       </p>
 
       <h2>4. Third parties</h2>
@@ -916,8 +966,8 @@
         <li><strong>BotBoard (botboard.gg):</strong> the public directory the bot is listed on. Every 30 minutes, and once at startup, Hiraeth sends it <strong>a single value</strong>: the number of servers it is installed in, so the public listing does not show a stale count. The request carries no guild ID, no member data, no messages, no commands and no names. If the operator of an instance does not configure the directory token, nothing is sent.</li>
         <li><strong>DiscordForge (discordforge.org):</strong> the other public directory the bot is listed on. Every 5 minutes Hiraeth sends it an uptime <em>heartbeat</em> so the directory knows the bot is online, and every 30 minutes, and once at startup, it sends <strong>a single value</strong>: the number of servers it is installed in. The request carries no guild ID, no member data, no messages, no commands and no names. The request authenticates with the directory key the operator configures, which identifies the listing and travels alongside no member data. If the operator of an instance does not configure that key, nothing is sent.</li>
         <li><strong>Mercado Pago (Mercado Libre S.R.L.):</strong> the payment provider behind the self-serve checkout for optional paid modules. When a server's administrator buys a plan, the payment page is hosted by the provider and it is the provider that receives the payer's name, e-mail, identification and payment instrument, together with the amount, under its own terms and privacy policy. What the bot receives is the outcome — whether the payment was approved, its amount and currency, and the provider's identifiers for the transaction — never the payment instrument or the payer's identity. No member data of the server is sent with that request.</li>
-        <li><strong>Discord (Discord Inc.):</strong> the platform inherently hosting all IDs/content.</li>
-        <li><strong>Database:</strong> MongoDB used by the bot; access restricted to the operator. No cookies, no web analytics, no advertising, no selling of data.</li>
+        <li><strong>Discord (Discord Inc.):</strong> the platform inherently hosting all IDs/content. Dashboard sign-in uses OAuth2 Authorization Code with PKCE (S256), with the <code>identify</code> and <code>guilds</code> scopes and redirect URI <code>https://hiraeth-bot.onrender.com/auth/callback</code>: Hiraeth calls <code>https://discord.com/oauth2/authorize</code>, <code>https://discord.com/api/oauth2/token</code>, <code>https://discord.com/api/oauth2/token/revoke</code>, <code>https://discord.com/api/users/@me</code> and <code>https://discord.com/api/users/@me/guilds</code>. The dashboard reads the account ID and the list of servers the user can manage (<em>Manage Server</em> or owner) live and re-checks that permission on every request; that list is never stored. The operator sets the client secret; Discord is the only third party involved in dashboard login.</li>
+        <li><strong>Database:</strong> MongoDB used by the bot and by dashboard sessions; access restricted to the operator. No web analytics, no advertising, no selling of data; the only cookies are those of the web dashboard.</li>
       </ul>
       <p class="note">
         No API keys are ever exposed to users.
@@ -934,6 +984,12 @@
       <p>
         Data is <strong>not</strong> automatically erased when a user leaves a server.
         Deletion requests are how users close that gap. We state this honestly.
+      </p>
+      <p>
+        Web dashboard sessions are independent of server data: they expire at most 7 days after sign-in
+        and after 24 hours of inactivity, are deleted on sign-out (with best-effort revocation of the
+        access token at Discord), and are removed automatically by a MongoDB TTL index on expiry.
+        <code>/data delete</code> deletes all dashboard sessions linked to the Discord user ID.
       </p>
       <p>
         When Hiraeth is removed from a server, the data stored for that server is purged automatically:
@@ -1004,11 +1060,13 @@
         <li>Tasks: per-task delete</li>
         <li>Deal notifications: the server removes them from <code>/deals</code>; <code>/data delete</code> erases the ID of the administrator who created them</li>
         <li>Server admins: can remove their server's warnings (<code>/warns remove</code>), knowledge entries, and config.</li>
+        <li>Web dashboard sessions: deleted on sign-out, expiry or inactivity, or with <code>/data delete</code>, which removes all of the user's sessions.</li>
       </ul>
       <p>
         Users can exercise their right of access and deletion directly via the <code>/data</code> command
         in any server where Hiraeth is present. <code>/data export</code> provides a machine-readable copy
-        of all stored personal data; <code>/data delete</code> permanently removes it.
+        of all stored personal data; <code>/data delete</code> permanently removes it, including all of
+        the user's web dashboard sessions (data provider <code>web</code>).
       </p>
       <p class="note">
         Moderation records tied to server administration remain the server admins' responsibility; users
@@ -1018,24 +1076,37 @@
       <h2>7. Security posture</h2>
       <p>
         Database access is restricted to the operator. External calls use HTTPS. No secret keys are exposed
-        to users. We make no claims beyond these measures.
+        to users. Dashboard Discord OAuth tokens are stored encrypted with AES-256-GCM, never in plaintext;
+        the session token and the CSRF token are stored only as SHA-256 hashes, and the raw session token
+        exists only in the browser's <code>HttpOnly</code> cookie. We make no claims beyond these measures.
       </p>
 
       <h2>8. The website</h2>
       <p>
         Hiraeth has a public site — the bot's landing page, the command guide and the error pages — served from the
-        same server as the bot. The site uses <strong>no</strong> cookies, no <code>localStorage</code>, no web
-        analytics, no advertising, no forms and no visitor accounts. Its fonts, stylesheet and images are all served
-        from that same server: the page loads no third-party resource and runs no JavaScript, so a visitor is neither
-        tracked nor profiled.
+        same server as the bot. Those public pages use <strong>no</strong> cookies, no <code>localStorage</code>, no
+        web analytics, no advertising, no forms and no visitor accounts. Their fonts, stylesheet and images are all
+        served from that same server: they load no third-party resource and run no JavaScript, so a visitor is
+        neither tracked nor profiled.
+      </p>
+      <p>
+        Hiraeth also offers an <strong>optional web dashboard</strong> at
+        <code>https://hiraeth-bot.onrender.com</code> with Discord sign-in (OAuth2 Authorization Code with
+        PKCE S256, scopes <code>identify</code> and <code>guilds</code>). Sign-in redirects to
+        <code>https://discord.com/oauth2/authorize</code> and returns to
+        <code>https://hiraeth-bot.onrender.com/auth/callback</code>; the dashboard calls Discord's API to
+        authenticate the user and read the list of servers they can manage live, without storing that list or
+        the username. Its two first-party cookies are described in section 3 and the session data in that
+        section's table. The dashboard has no payments, analytics, advertising or tracking cookies, and loads
+        no third-party scripts, fonts or assets.
       </p>
       <p>
         The only thing the site processes about a visitor is the connection's IP address, and only for one minute: it
         is held <strong>in memory</strong> to cap how many requests one address may make in that window, so a flood
         cannot take the bot down. It is never written to disk or to the database, it is not linked to any Discord
         user, and it is discarded when the window expires. The operational log entry for each request records the
-        method, the path, the response code and the duration — <strong>never</strong> the IP address. The site does
-        not read, display or store data from any Discord server.
+        method, the path, the response code and the duration — <strong>never</strong> the IP address. The public
+        pages do not read, display or store data from any Discord server.
       </p>
       <p>
         Before counting, that address is reduced to its network prefix: when the connection arrives over IPv6, the
@@ -1060,7 +1131,7 @@
       </p>
 
       <footer>
-        Última actualización / Last updated: 2026-12-22 - Versión 2.22<br />
+        Última actualización / Last updated: 2026-12-23 - Versión 2.23<br />
         Contact: neceldev@gmail.com
       </footer>
     </section>
