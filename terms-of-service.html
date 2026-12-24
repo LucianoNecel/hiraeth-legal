@@ -326,6 +326,9 @@
         <p>
           <span class="num">7.25.</span> Lotería de monedas: cada ronda guarda el ID de servidor, el estado, el instante del sorteo y de su inicio, los boletos (ID de usuario y marca de compra), el ID del ganador, la cantidad de boletos y el premio congelados, las marcas de sorteo, pago, anuncio, cancelación y cierre y los IDs de quienes ya reclamaron su reembolso; no se guarda contenido de mensajes ni texto libre. Las rondas cerradas se purgan automáticamente 30 días después de su cierre mediante un índice TTL, y las rondas de un servidor se borran sin reembolsos cuando el bot es retirado de él. Los boletos se pagan con monedas virtuales del servidor y el ganador recibe el pozo completo en monedas virtuales; no hay valor en dinero real y rige la sección 4. Si un administrador desactiva la lotería con una ronda abierta (<code>/lottery disable</code>), los boletos de esa ronda se reembolsan en monedas virtuales, salvo quienes hayan solicitado la supresión de sus datos. <code>/data delete</code> retira los boletos del usuario de las rondas abiertas, en sorteo o canceladas —la apuesta se pierde sin reembolso—, quita su ID de las listas de reembolso y anonimiza su ID como ganador; en las rondas ya sorteadas los boletos se conservan como registro congelado del pozo hasta que el TTL los purga. <code>/data export</code> entrega únicamente la participación del usuario (cantidad de boletos, si ganó, premio y fecha del sorteo).
         </p>
+        <p>
+          <span class="num">7.26.</span> Registro de auditoría de configuración: cada cambio en la configuración de un servidor hecho desde el panel web o desde el bot guarda, durante 180 días, el ID del servidor, el origen del cambio (panel web, bot o sistema), el ID de usuario de Discord de quien lo realizó (vacío en los cambios automáticos del sistema), la configuración modificada y los valores anteriores y posteriores acotados; no guarda contenido de mensajes, nombres de usuario ni avatares, y la nota operativa del acceso pago se guarda redactada, sin su texto. Un índice TTL de MongoDB elimina las filas a los 180 días; también se borran con la purga de datos del servidor cuando el bot es retirado, con <code>/data delete</code> en las filas en las que actuó el usuario y al solicitar la supresión de la cuenta. <code>/data export</code> incluye esas filas. Las páginas de solo lectura del panel que muestran el registro de auditoría y los registros de moderación (advertencias recientes, desbaneos pendientes y roles temporales activos) están limitadas a miembros con el permiso «Gestionar servidor».
+        </p>
 
       </div>
 
@@ -632,6 +635,9 @@
         <p>
           <span class="num">7.25.</span> Coin lottery: each round stores the guild ID, the status, the draw instant and draw start, the tickets (user ID and purchase timestamp), the winner ID, the frozen ticket count and prize, the draw, payout, announcement, cancellation and close timestamps and the IDs of those who already claimed their refund; no message content or free text is stored. Closed rounds are auto-purged 30 days after closing via a TTL index, and a server's rounds are deleted without refunds when the bot is removed from it. Tickets are bought with the server's virtual coins and the winner receives the full pot in virtual coins; there is no real-money value and section 4 applies. If an administrator disables the lottery with an open round (<code>/lottery disable</code>), that round's tickets are refunded in virtual coins, except for members who requested erasure of their data. <code>/data delete</code> removes the user's ticket rows from open, drawing or cancelled rounds — the stake is forfeited without a refund —, removes their ID from refund claims and anonymizes their winner ID; on already drawn rounds ticket rows are kept as the frozen record of the pot until the TTL purges them. <code>/data export</code> returns the user's own participation only (ticket count, whether they won, prize and draw date).
         </p>
+        <p>
+          <span class="num">7.26.</span> Configuration audit trail: every change to a server's configuration made from the web dashboard or from the bot stores, for 180 days, the guild ID, the source of the change (web dashboard, bot or system), the Discord user ID of whoever made it (empty for automatic system changes), the configuration that changed and the bounded before and after values; it does not store message content, usernames or avatars, and the paid-access operational note is stored redacted without its text. A MongoDB TTL index deletes the rows after 180 days; they are also deleted by the server's data purge when the bot is removed, by <code>/data delete</code> for rows where the user acted, and when an erasure request for the account is honoured. <code>/data export</code> includes those rows. The read-only dashboard pages that show the audit trail and the moderation records (recent warnings, pending unbans and active temporary roles) are limited to members with the Manage Server permission.
+        </p>
 
       </div>
 
@@ -745,7 +751,7 @@
 
     <!-- ============ FOOTER ============ -->
     <footer>
-      <p>Última actualización / Last updated: 2026-12-23 - Versión 2.23</p>
+      <p>Última actualización / Last updated: 2026-12-24 - Versión 2.24</p>
       <p>Contacto / Contact: <a href="mailto:neceldev@gmail.com">neceldev@gmail.com</a></p>
     </footer>
 

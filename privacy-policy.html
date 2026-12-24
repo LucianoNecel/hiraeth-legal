@@ -436,6 +436,11 @@
             <td>ID de usuario de Discord; el token de acceso y el token de actualización de OAuth de Discord, cifrados con AES-256-GCM (nunca en texto plano); el hash SHA-256 del token de sesión (el token en claro vive solo en la cookie del navegador); el hash SHA-256 del token CSRF que protege el formulario de cierre de sesión; y marcas de tiempo de creación, último uso y vencimiento. El panel lee en vivo desde Discord el ID de la cuenta y la lista de servidores del usuario; solo el ID de usuario se guarda con la sesión. <strong>No</strong> se guarda nombre de usuario, correo, conexiones, lista de amigos, contenido de mensajes, configuración de servidores, datos de pago ni direcciones IP.</td>
             <td>Vencimiento absoluto de 7 días después del inicio de sesión como máximo e inactividad de 24 horas; las sesiones vencidas o inactivas se eliminan y un índice TTL de MongoDB borra los documentos automáticamente al vencer (una sesión vencida no se puede usar aunque todavía no se haya limpiado). Al cerrar sesión se borra la fila de inmediato y se solicita a Discord la revocación del token de acceso, con el mejor esfuerzo posible. <code>/data delete</code> elimina todas las sesiones del panel del usuario.</td>
           </tr>
+          <tr>
+            <td>Registro de auditoría de configuración (panel web y bot, modelo <code>AuditLog</code>)</td>
+            <td>ID del servidor, origen del cambio (panel web, bot o sistema), ID de usuario de Discord de quien realizó el cambio (vacío en los cambios automáticos del sistema), la configuración modificada y, por cada cambio, la ruta del ajuste junto con los valores anteriores y posteriores acotados (la nota operativa del acceso pago, <code>premium.note</code>, se guarda redactada, sin su texto, y los valores largos o anidados se resumen en texto de longitud limitada). <strong>No</strong> guarda nombres de usuario, avatares ni contenido de mensajes.</td>
+            <td>Índice TTL de MongoDB: 180 días desde que se escribe la fila. Se elimina con la purga de datos del servidor cuando el bot es retirado, con <code>/data delete</code> en las filas en las que el usuario actuó y al solicitar la supresión de la cuenta. <code>/data export</code> incluye las filas en las que el usuario actuó.</td>
+          </tr>
         </tbody>
       </table>
       <p class="note">
@@ -468,7 +473,7 @@
         <li><strong>DiscordForge (discordforge.org):</strong> el otro directorio público donde se lista el bot. Cada 5 minutos Hiraeth le envía un latido (<em>heartbeat</em>) para que el directorio sepa que el bot sigue en línea, y cada 30 minutos, y al arrancar, le envía <strong>un solo dato</strong>: el número de servidores en los que está instalado. La solicitud no incluye el ID de ningún servidor, ni datos de miembros, ni mensajes, ni comandos, ni nombres. La solicitud se autentica con la clave del directorio que configura el operador, que identifica la ficha y no acompaña dato alguno de los miembros. Si el operador de la instancia no configura esa clave, no se envía nada.</li>
         <li><strong>Mercado Pago (Mercado Libre S.R.L.):</strong> el proveedor de pago detrás del checkout autoservicio de los módulos opcionales. Cuando un administrador del servidor compra un plan, la página de pago la aloja el proveedor y es el proveedor quien recibe el nombre, el correo, la identificación y el medio de pago de quien paga, junto con el importe, bajo sus propios términos y su política de privacidad. Lo que recibe el bot es el resultado del pago —si fue aprobado, su importe y su moneda, y los identificadores que el proveedor asigna a la transacción—, nunca el medio de pago ni la identidad de quien pagó. Con esa solicitud no se envía ningún dato de los miembros del servidor.</li>
         <li><strong>Discord (Discord Inc.):</strong> plataforma que aloja inherentemente todos los IDs/contenidos. Para el inicio de sesión del panel web se usa OAuth2 Authorization Code con PKCE (S256), con los alcances <code>identify</code> y <code>guilds</code> y la URI de redirección <code>https://hiraeth-bot.onrender.com/auth/callback</code>: Hiraeth llama a <code>https://discord.com/oauth2/authorize</code>, <code>https://discord.com/api/oauth2/token</code>, <code>https://discord.com/api/oauth2/token/revoke</code>, <code>https://discord.com/api/users/@me</code> y <code>https://discord.com/api/users/@me/guilds</code>. El panel lee en vivo el ID de la cuenta y la lista de servidores que el usuario puede gestionar (con <em>Manage Server</em> o como propietario) y comprueba ese permiso en cada solicitud; esa lista no se almacena. El operador configura el secreto del cliente; Discord es el único tercero del inicio de sesión del panel.</li>
-        <li><strong>Base de datos:</strong> MongoDB utilizada por el bot y por las sesiones del panel; el acceso está restringido al operador. Sin analítica web, sin publicidad, sin venta de datos; las únicas cookies son las del panel web.</li>
+        <li><strong>Base de datos:</strong> MongoDB utilizada por el bot y por el panel web (sesiones, configuración y registro de auditoría); el acceso está restringido al operador. Sin analítica web, sin publicidad, sin venta de datos; las únicas cookies son las del panel web.</li>
       </ul>
       <p class="note">
         Ninguna clave de API se expone nunca a los usuarios.
@@ -496,6 +501,12 @@
         asociadas al ID de usuario de Discord.
       </p>
       <p>
+        El registro de auditoría de configuración se conserva 180 días desde que se escribe y un índice TTL de
+        MongoDB lo elimina después de ese plazo. También se borra con la purga del servidor cuando el bot es
+        retirado, con <code>/data delete</code> en las filas en las que el usuario actuó y al solicitar la
+        supresión de la cuenta; <code>/data export</code> incluye esas filas.
+      </p>
+      <p>
         Cuando Hiraeth es retirado de un servidor, se purgan automáticamente los datos almacenados de ese
         servidor: las advertencias de moderación y las acciones moderadas programadas pendientes, las entradas
         de la base de conocimiento Q&amp;A del servidor, las encuestas, los recordatorios pendientes, el
@@ -506,7 +517,8 @@
         las conversaciones del chatbot de IA, los datos de
         cumpleaños, los anuncios programados, los roles temporales concedidos, las filas de exclusión y los
         marcadores diarios de aniversarios, los trabajos programados de ese servidor, la configuración que
-        escribieron sus administradores, su configuración de canales de estadísticas, sus citas guardadas y su
+        escribieron sus administradores, su configuración de canales de estadísticas, sus filas del registro de
+        auditoría de configuración, sus citas guardadas y su
         numeración de citas, su numeración de sugerencias, la economía virtual y las estadísticas de juegos de
         ese servidor —una fila por miembro y por servidor, con sus saldos, inventarios y contadores—, sus partidas de ruleta y sus rondas de lotería; las sesiones de juego
         activas de ese servidor se cierran automáticamente, las monedas apostadas en sus partidas de ruleta
@@ -573,13 +585,15 @@
         <li>Notificaciones de ofertas: el servidor las elimina desde <code>/deals</code>; <code>/data delete</code> borra el ID del administrador que las creó</li>
         <li>Administradores de servidor: pueden eliminar las advertencias de su servidor (<code>/warns remove</code>), entradas de conocimiento y configuración.</li>
         <li>Sesiones del panel web: se borran al cerrar sesión, por vencimiento o inactividad, o con <code>/data delete</code>, que elimina todas las sesiones del usuario.</li>
+        <li>Registro de auditoría de configuración: se conserva 180 días por TTL; <code>/data delete</code> elimina las filas en las que el usuario actuó y <code>/data export</code> las incluye.</li>
       </ul>
       <p>
         Los usuarios pueden ejercer su derecho de acceso y supresión directamente mediante el comando
         <code>/data</code> en cualquier servidor donde Hiraeth esté presente. <code>/data export</code>
-        proporciona una copia legible por máquina de todos los datos personales almacenados;
+        proporciona una copia legible por máquina de todos los datos personales almacenados, incluidas las
+        filas del registro de auditoría de configuración en las que el usuario actuó;
         <code>/data delete</code> los elimina de forma permanente, incluidas todas las sesiones del
-        panel web del usuario (proveedor de datos <code>web</code>).
+        panel web del usuario (proveedor de datos <code>web</code>) y esas filas de auditoría.
       </p>
       <p class="note">
         Los registros de moderación vinculados a la administración del servidor son responsabilidad de los
@@ -616,6 +630,13 @@
         rastreo, y no carga scripts, fuentes ni recursos de terceros.
       </p>
       <p>
+        El panel incluye las páginas de configuración del servidor y dos páginas de solo lectura limitadas a
+        quien puede gestionar el servidor: el registro de auditoría de configuración, que muestra los cambios
+        hechos desde el panel o desde el bot junto con el ID de usuario de Discord de quien los hizo, y los
+        registros de moderación (advertencias recientes, desbaneos pendientes y roles temporales activos). Esas
+        páginas leen los datos descritos en las secciones 3 y 5 y no guardan datos propios.
+      </p>
+      <p>
         Lo único que el sitio procesa de quien lo visita es la dirección IP de la conexión, y solo durante un minuto:
         se guarda <strong>en memoria</strong> para limitar cuántas solicitudes puede hacer una misma dirección en ese
         lapso y así evitar que un flood tumbe al bot. No se escribe en disco ni en la base de datos, no se asocia a
@@ -647,7 +668,7 @@
       </p>
 
       <footer>
-        Última actualización / Last updated: 2026-12-23 - Versión 2.23<br />
+        Última actualización / Last updated: 2026-12-24 - Versión 2.24<br />
         Contacto: neceldev@gmail.com
       </footer>
     </section>
@@ -935,6 +956,11 @@
             <td>Discord user ID; the Discord OAuth access token and refresh token, encrypted/sealed with AES-256-GCM (never stored in plaintext); a SHA-256 hash of the session token (the raw token lives only in the browser cookie); a SHA-256 hash of the CSRF token protecting the sign-out form; and created, last-seen and expiry timestamps. The dashboard reads the account ID and the member's guild list live from Discord; only the user ID is persisted with the session. <strong>No</strong> username, email, connections, friend data, message content, guild configuration, payment data or IP addresses are stored.</td>
             <td>Absolute expiry of 7 days after sign-in at the latest and a 24-hour idle timeout; expired or idle sessions are deleted and a MongoDB TTL index removes the documents automatically on expiry (an expired session is not usable even before cleanup). Signing out deletes the row immediately and asks Discord to revoke the access token on a best-effort basis. <code>/data delete</code> deletes all dashboard sessions for the user.</td>
           </tr>
+          <tr>
+            <td>Configuration audit trail (web dashboard and bot, <code>AuditLog</code> model)</td>
+            <td>Guild ID, source of the change (web dashboard, bot or system), the Discord user ID of whoever made the change (empty for automatic system changes), the configuration that changed and, for each change, the setting path together with the bounded before and after values (the paid-access operational note, <code>premium.note</code>, is stored redacted without its text, and long or nested values are collapsed into a length-limited summary). <strong>No</strong> usernames, avatars or message content are stored.</td>
+            <td>MongoDB TTL index: 180 days from the moment the row is written. Rows are deleted by the server's data purge when the bot is removed, by <code>/data delete</code> for rows where the user acted, and when an erasure request for the account is honoured. <code>/data export</code> includes the rows where the user acted.</td>
+          </tr>
         </tbody>
       </table>
       <p class="note">
@@ -967,7 +993,7 @@
         <li><strong>DiscordForge (discordforge.org):</strong> the other public directory the bot is listed on. Every 5 minutes Hiraeth sends it an uptime <em>heartbeat</em> so the directory knows the bot is online, and every 30 minutes, and once at startup, it sends <strong>a single value</strong>: the number of servers it is installed in. The request carries no guild ID, no member data, no messages, no commands and no names. The request authenticates with the directory key the operator configures, which identifies the listing and travels alongside no member data. If the operator of an instance does not configure that key, nothing is sent.</li>
         <li><strong>Mercado Pago (Mercado Libre S.R.L.):</strong> the payment provider behind the self-serve checkout for optional paid modules. When a server's administrator buys a plan, the payment page is hosted by the provider and it is the provider that receives the payer's name, e-mail, identification and payment instrument, together with the amount, under its own terms and privacy policy. What the bot receives is the outcome — whether the payment was approved, its amount and currency, and the provider's identifiers for the transaction — never the payment instrument or the payer's identity. No member data of the server is sent with that request.</li>
         <li><strong>Discord (Discord Inc.):</strong> the platform inherently hosting all IDs/content. Dashboard sign-in uses OAuth2 Authorization Code with PKCE (S256), with the <code>identify</code> and <code>guilds</code> scopes and redirect URI <code>https://hiraeth-bot.onrender.com/auth/callback</code>: Hiraeth calls <code>https://discord.com/oauth2/authorize</code>, <code>https://discord.com/api/oauth2/token</code>, <code>https://discord.com/api/oauth2/token/revoke</code>, <code>https://discord.com/api/users/@me</code> and <code>https://discord.com/api/users/@me/guilds</code>. The dashboard reads the account ID and the list of servers the user can manage (<em>Manage Server</em> or owner) live and re-checks that permission on every request; that list is never stored. The operator sets the client secret; Discord is the only third party involved in dashboard login.</li>
-        <li><strong>Database:</strong> MongoDB used by the bot and by dashboard sessions; access restricted to the operator. No web analytics, no advertising, no selling of data; the only cookies are those of the web dashboard.</li>
+        <li><strong>Database:</strong> MongoDB used by the bot and by the web dashboard (sessions, configuration and audit trail); access restricted to the operator. No web analytics, no advertising, no selling of data; the only cookies are those of the web dashboard.</li>
       </ul>
       <p class="note">
         No API keys are ever exposed to users.
@@ -992,6 +1018,12 @@
         <code>/data delete</code> deletes all dashboard sessions linked to the Discord user ID.
       </p>
       <p>
+        Configuration audit rows are kept for 180 days from the moment they are written and a MongoDB TTL
+        index removes them after that period. They are also deleted by the server's data purge when the bot is
+        removed, by <code>/data delete</code> for rows where the user acted, and when an erasure request for
+        the account is honoured; <code>/data export</code> includes those rows.
+      </p>
+      <p>
         When Hiraeth is removed from a server, the data stored for that server is purged automatically:
         moderation warnings and pending scheduled moderation actions, the server's Q&amp;A knowledge base
         entries, polls, pending reminders, the community-counter aggregate record and its failure records, XP records,
@@ -999,7 +1031,8 @@
         markers, movie-night proposals and votes together with their written reviews, the server's support tickets, its suggestions and their votes, its starboard records, its temporary voice channel rows, its deal notifications and their announcement records, AI chatbot conversations,
         birthday data, scheduled announcements, granted temporary roles, anniversary opt-out rows and
         daily markers, that server's scheduled jobs, the configuration its administrators wrote, its
-        stat-channel configuration, its saved quotes and quote numbering, its suggestion numbering, the virtual
+        stat-channel configuration, its configuration audit rows, its saved quotes and quote numbering, its
+        suggestion numbering, the virtual
         economy and game statistics of that server — one row per member per server, with their balances,
         inventories and counters —, its roulette matches and its lottery rounds; active game sessions in that server are automatically ended, any coins staked
         in its unfinished roulette matches are refunded before those matches are deleted, and its lottery rounds
@@ -1061,12 +1094,14 @@
         <li>Deal notifications: the server removes them from <code>/deals</code>; <code>/data delete</code> erases the ID of the administrator who created them</li>
         <li>Server admins: can remove their server's warnings (<code>/warns remove</code>), knowledge entries, and config.</li>
         <li>Web dashboard sessions: deleted on sign-out, expiry or inactivity, or with <code>/data delete</code>, which removes all of the user's sessions.</li>
+        <li>Configuration audit trail: kept 180 days by TTL; <code>/data delete</code> removes the rows where the user acted and <code>/data export</code> includes them.</li>
       </ul>
       <p>
         Users can exercise their right of access and deletion directly via the <code>/data</code> command
         in any server where Hiraeth is present. <code>/data export</code> provides a machine-readable copy
-        of all stored personal data; <code>/data delete</code> permanently removes it, including all of
-        the user's web dashboard sessions (data provider <code>web</code>).
+        of all stored personal data, including the configuration audit rows where the user acted;
+        <code>/data delete</code> permanently removes it, including all of
+        the user's web dashboard sessions (data provider <code>web</code>) and those audit rows.
       </p>
       <p class="note">
         Moderation records tied to server administration remain the server admins' responsibility; users
@@ -1101,6 +1136,13 @@
         no third-party scripts, fonts or assets.
       </p>
       <p>
+        The dashboard includes the server's configuration pages and two read-only pages limited to whoever can
+        manage the server: the configuration audit trail, which shows changes made from the dashboard or from
+        the bot together with the Discord user ID of whoever made them, and the moderation records (recent
+        warnings, pending unbans and active temporary roles). Those pages read the data described in sections
+        3 and 5 and store nothing of their own.
+      </p>
+      <p>
         The only thing the site processes about a visitor is the connection's IP address, and only for one minute: it
         is held <strong>in memory</strong> to cap how many requests one address may make in that window, so a flood
         cannot take the bot down. It is never written to disk or to the database, it is not linked to any Discord
@@ -1131,7 +1173,7 @@
       </p>
 
       <footer>
-        Última actualización / Last updated: 2026-12-23 - Versión 2.23<br />
+        Última actualización / Last updated: 2026-12-24 - Versión 2.24<br />
         Contact: neceldev@gmail.com
       </footer>
     </section>
